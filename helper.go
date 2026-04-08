@@ -6,7 +6,7 @@ func fmtCNPJ(s string) string {
 	if len(s) != 14 {
 		return s
 	}
-	return s[0:2] + "." + s[2:5] + "." + s[5:8] + "." + s[8:12] + "-" + s[12:14]
+	return s[0:2] + "." + s[2:5] + "." + s[5:8] + "/" + s[8:12] + "-" + s[12:14]
 }
 
 func fmtCEP(s string) string {

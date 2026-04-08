@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"encoding/xml"
 	"fmt"
 	"os"
@@ -34,6 +35,12 @@ func main() {
 	infNFe.Emit.CNPJ = fmtCNPJ(infNFe.Emit.CNPJ)
 	infNFe.Dest.CNPJ = fmtCNPJ(infNFe.Dest.CNPJ)
 	infNFe.Transp.ModFrete = fmtFrete(infNFe.Transp.ModFrete)
+	infNFe.Ide.DhEmi = fmtDate(infNFe.Ide.DhEmi)
+	for _, dup := range infNFe.Cobr.Dup {
+		dup.DVenc = fmtDate(dup.DVenc)
+	}
 
-	fmt.Println(infNFe)
+	dataJSON, _ := json.MarshalIndent(infNFe, "", " ")
+
+	fmt.Println(string(dataJSON))
 }
