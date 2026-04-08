@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>DANFE - NF-e {{.Ide.NNF}}</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 7pt;
+    color: #000;
+    background: #fff;
+  }
+
+  .danfe {
+    width: 210mm;
+    margin: 0 auto;
+    padding: 4mm;
+  }
+
+  /* ── utilitários de célula ── */
+  .box {
+    border: 0.3mm solid #000;
+    position: relative;
+  }
+  .box-label {
+    font-size: 5.5pt;
+    font-weight: bold;
+    position: absolute;
+    top: 1px;
+    left: 2px;
+    line-height: 1;
+    color: #000;
+  }
+  .box-value {
+    font-size: 7pt;
+    padding: 8px 2px 1px 2px;
+    word-break: break-word;
+  }
+  .box-value-center {
+    text-align: center;
+  }
+  .box-value-bold {
+    font-weight: bold;
+  }
+
+  /* ── linhas / colunas ── */
+  .row { display: flex; }
+  .row > * { flex-shrink: 0; }
+
+  /* ── seção: cabeçalho ── */
+  .header { margin-bottom: 0; }
+
+  .header-top {
+    border: 0.3mm solid #000;
+    display: flex;
+    height: 28mm;
+  }
+
+  .header-emitente {
+    flex: 1;
+    border-right: 0.3mm solid #000;
+    padding: 2mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .header-emitente .razao {
+    font-size: 9pt;
+    font-weight: bold;
+    line-height: 1.3;
+  }
+  .header-emitente .endereco {
+    font-size: 6.5pt;
+    margin-top: 1mm;
+    line-height: 1.4;
+  }
+
+  .header-danfe {
+    width: 45mm;
+    border-right: 0.3mm solid #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1mm;
+    text-align: center;
+  }
+  .header-danfe .danfe-title {
+    font-size: 9pt;
+    font-weight: bold;
+    line-height: 1.2;
+  }
+  .header-danfe .danfe-sub {
+    font-size: 6pt;
+    margin-top: 0.5mm;
+    line-height: 1.3;
+  }
+  .header-danfe .entrada-saida {
+    margin-top: 2mm;
+    font-size: 6.5pt;
+    text-align: left;
+    width: 100%;
+    padding-left: 2mm;
+  }
+  .entrada-saida-box {
+    display: inline-block;
+    border: 0.3mm solid #000;
+    width: 7mm;
+    height: 7mm;
+    text-align: center;
+    line-height: 7mm;
+    font-size: 9pt;
+    font-weight: bold;
+    margin-left: 2mm;
+  }
+
+  .header-nfe {
+    width: 42mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 1mm;
+    text-align: center;
+  }
+  .header-nfe .nfe-label {
+    font-size: 7pt;
+    font-weight: bold;
+  }
+  .header-nfe .nfe-numero {
+    font-size: 9pt;
+    font-weight: bold;
+  }
+  .header-nfe .nfe-serie {
+    font-size: 7pt;
+  }
+  .header-nfe .nfe-folha {
+    font-size: 6.5pt;
+    margin-top: 1mm;
+  }
+
+  /* ── chave de acesso / código de barras ── */
+  .chave-row {
+    border: 0.3mm solid #000;
+    border-top: none;
+    display: flex;
+    flex-direction: column;
+    padding: 1mm 2mm;
+  }
+  .chave-label {
+    font-size: 5.5pt;
+    font-weight: bold;
+  }
+  .chave-value {
+    font-size: 7.5pt;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-align: center;
+    margin: 0.5mm 0;
+  }
+  .chave-consulta {
+    font-size: 5.5pt;
+    text-align: center;
+  }
+  .barcode {
+    text-align: center;
+    font-family: 'Libre Barcode 128', monospace;
+    font-size: 28pt;
+    line-height: 1;
+    margin: 1mm 0 0 0;
+    overflow: hidden;
+    height: 10mm;
+  }
+
+  /* ── faixa homologação ── */
+  .homologacao {
+    border: 0.3mm solid #000;
+    border-top: none;
+    text-align: center;
+    padding: 1mm;
+    font-size: 8pt;
+    font-weight: bold;
+  }
+
+  /* ── recebimento ── */
+  .recebimento {
+    border: 0.3mm solid #000;
+    border-top: none;
+    padding: 1mm 2mm;
+  }
+  .recebimento-label {
+    font-size: 5.5pt;
+    font-weight: bold;
+  }
+  .recebimento-fields {
+    display: flex;
+    margin-top: 1mm;
+  }
+  .recebimento-fields .field {
+    flex: 1;
+    border-top: 0.3mm dotted #000;
+    margin-right: 2mm;
+    font-size: 5.5pt;
+    padding-top: 0.5mm;
+  }
+
+  /* ── seção genérica ── */
+  .section {
+    border: 0.3mm solid #000;
+    border-top: none;
+  }
+  .section-title {
+    background: #000;
+    color: #fff;
+    font-size: 6.5pt;
+    font-weight: bold;
+    text-align: center;
+    padding: 0.8mm 0;
+    letter-spacing: 0.5px;
+  }
+  .section-body { }
+
+  /* ── grade de campos ── */
+  .fields-row {
+    display: flex;
+  }
+  .field-cell {
+    border-right: 0.3mm solid #000;
+    border-bottom: 0.3mm solid #000;
+    padding: 0.5mm 1mm 1mm 1mm;
+    position: relative;
+    min-height: 8mm;
+  }
+  .field-cell:last-child {
+    border-right: none;
+  }
+  .field-label {
+    font-size: 5pt;
+    font-weight: bold;
+    display: block;
+    color: #000;
+    margin-bottom: 0.5mm;
+  }
+  .field-value {
+    font-size: 7pt;
+    display: block;
+    word-break: break-word;
+  }
+  .field-value-bold {
+    font-weight: bold;
+    font-size: 7.5pt;
+  }
+  .no-border-bottom { border-bottom: none !important; }
+  .no-border-right  { border-right: none !important; }
+
+  /* ── tabela de produtos ── */
+  .produtos-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 6pt;
+  }
+  .produtos-table th {
+    border: 0.3mm solid #000;
+    border-top: none;
+    background: #eee;
+    font-size: 5.5pt;
+    font-weight: bold;
+    text-align: center;
+    padding: 1mm 0.5mm;
+    white-space: nowrap;
+  }
+  .produtos-table td {
+    border: 0.3mm solid #000;
+    border-top: none;
+    padding: 0.8mm 0.5mm;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .produtos-table td.left { text-align: left; }
+  .produtos-table tr:nth-child(even) td { background: #fafafa; }
+
+  /* ── cálculo do imposto ── */
+  .imposto-grid {
+    display: flex;
+  }
+  .imposto-cell {
+    flex: 1;
+    border-right: 0.3mm solid #000;
+    border-bottom: 0.3mm solid #000;
+    padding: 0.5mm 1mm;
+  }
+  .imposto-cell:last-child { border-right: none; }
+
+  /* ── transportador ── */
+  /* reutiliza field-cell */
+
+  /* ── dados adicionais ── */
+  .adicionais {
+    display: flex;
+    border-top: none;
+  }
+  .adicionais-inf {
+    flex: 2;
+    border-right: 0.3mm solid #000;
+    min-height: 20mm;
+    padding: 1mm;
+  }
+  .adicionais-fisco {
+    flex: 1;
+    min-height: 20mm;
+    padding: 1mm;
+  }
+
+  /* ── duplicatas ── */
+  .dup-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 6.5pt;
+  }
+  .dup-table th, .dup-table td {
+    border: 0.3mm solid #000;
+    border-top: none;
+    padding: 0.8mm 1mm;
+    text-align: center;
+  }
+  .dup-table th { background: #eee; font-size: 5.5pt; }
+
+  @media print {
+    body { margin: 0; }
+    .danfe { padding: 3mm; }
+  }
+  @page {
+    size: A4;
+    margin: 0;
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+128&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="danfe">
+
+  <!-- ══════════════════════════════════════════════════════
+       RECEBIMENTO
+  ══════════════════════════════════════════════════════ -->
+  <div class="recebimento box">
+    <span class="recebimento-label">RECEBEMOS DE {{.Emit.XNome}} OS PRODUTOS/SERVIÇOS CONSTANTES NA NOTA FISCAL INDICADA AO LADO</span>
+    <div class="recebimento-fields">
+      <div class="field" style="max-width:30mm">DATA DO RECEBIMENTO</div>
+      <div class="field" style="flex:2">IDENTIFICAÇÃO E ASSINATURA DO RECEBEDOR</div>
+      <div style="text-align:right; font-size:6pt; padding-top:0.5mm; min-width:55mm">
+        <div><strong>VALOR NOTA FISCAL</strong></div>
+        <div style="font-size:8pt; font-weight:bold">R$ {{.Total.ICMSTot.VNF}}</div>
+        <div style="margin-top:1mm"><strong>NF-e</strong></div>
+        <div>Nº {{.Ide.NNF}}</div>
+        <div>SÉRIE: {{.Ide.Serie}}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       CABEÇALHO
+  ══════════════════════════════════════════════════════ -->
+  <div class="header-top">
+    <!-- Emitente -->
+    <div class="header-emitente">
+      <div class="razao">{{.Emit.XNome}}</div>
+      <div class="endereco">
+        {{.Emit.EnderEmit.XLgr}}, {{.Emit.EnderEmit.Nro}}{{if .Emit.EnderEmit.XCpl}} - {{.Emit.EnderEmit.XCpl}}{{end}}<br>
+        {{.Emit.EnderEmit.XBairro}} - {{.Emit.EnderEmit.XMun}}/{{.Emit.EnderEmit.UF}}<br>
+        CEP: {{fmtCEP .Emit.EnderEmit.CEP}}{{if .Emit.EnderEmit.Fone}}  Tel: {{.Emit.EnderEmit.Fone}}{{end}}<br>
+        CNPJ: {{fmtCNPJ .Emit.CNPJ}}  IE: {{.Emit.IE}}
+      </div>
+    </div>
+    <!-- DANFE -->
+    <div class="header-danfe">
+      <div class="danfe-title">DANFE</div>
+      <div class="danfe-sub">DOCUMENTO AUXILIAR<br>DA NOTA FISCAL<br>ELETRÔNICA</div>
+      <div class="entrada-saida">
+        {{if eq .Ide.TpNF "0"}}0 - Entrada{{else}}1 - Saída{{end}}
+        <span class="entrada-saida-box">{{.Ide.TpNF}}</span>
+      </div>
+    </div>
+    <!-- Número / Série -->
+    <div class="header-nfe">
+      <div class="nfe-label">NF-e</div>
+      <div class="nfe-numero">Nº {{.Ide.NNF}}</div>
+      <div class="nfe-serie">SÉRIE: {{.Ide.Serie}}</div>
+      <div class="nfe-folha">FOLHA 1/1</div>
+    </div>
+  </div>
+
+  <!-- Chave de acesso -->
+  <div class="chave-row">
+    <span class="chave-label">CHAVE DE ACESSO</span>
+    <div class="chave-value">{{fmtChave .ChaveAcesso}}</div>
+    <div class="barcode">{{.ChaveAcesso}}</div>
+    <div class="chave-consulta">Consulta de autenticidade no portal nacional da NF-e www.nfe.fazenda.gov.br/portal ou no site da Sefaz Autorizadora</div>
+  </div>
+
+  {{if eq .Ide.TpAmb "2"}}
+  <div class="homologacao">NF-E EMITIDA EM AMBIENTE DE HOMOLOGAÇÃO - SEM VALOR FISCAL</div>
+  {{end}}
+
+  <!-- ══════════════════════════════════════════════════════
+       NATUREZA DA OPERAÇÃO / PROTOCOLO
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="fields-row">
+      <div class="field-cell" style="flex:2">
+        <span class="field-label">NATUREZA DA OPERAÇÃO</span>
+        <span class="field-value field-value-bold">{{.Ide.NatOp}}</span>
+      </div>
+      <div class="field-cell no-border-right" style="flex:1">
+        <span class="field-label">PROTOCOLO DE AUTORIZAÇÃO DE USO</span>
+        <span class="field-value">{{.Protocolo}}  {{fmtDate .DhRecbto}}</span>
+      </div>
+    </div>
+    <div class="fields-row">
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">INSCRIÇÃO ESTADUAL</span>
+        <span class="field-value">{{.Emit.IE}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">INSCRIÇÃO ESTADUAL DO SUBST. TRIBUTÁRIO</span>
+        <span class="field-value">{{.Emit.IEST}}</span>
+      </div>
+      <div class="field-cell no-border-right" style="flex:1">
+        <span class="field-label">CNPJ</span>
+        <span class="field-value">{{fmtCNPJ .Emit.CNPJ}}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       DESTINATÁRIO / REMETENTE
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title">DESTINATÁRIO / REMETENTE</div>
+    <div class="fields-row">
+      <div class="field-cell" style="flex:3">
+        <span class="field-label">NOME / RAZÃO SOCIAL</span>
+        <span class="field-value field-value-bold">{{.Dest.XNome}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">CNPJ / CPF</span>
+        <span class="field-value">{{fmtDoc .Dest.CNPJ .Dest.CPF}}</span>
+      </div>
+      <div class="field-cell no-border-right" style="flex:1">
+        <span class="field-label">DATA DA EMISSÃO</span>
+        <span class="field-value">{{fmtDate .Ide.DhEmi}}</span>
+      </div>
+    </div>
+    <div class="fields-row">
+      <div class="field-cell" style="flex:3">
+        <span class="field-label">ENDEREÇO</span>
+        <span class="field-value">{{.Dest.EnderDest.XLgr}}, {{.Dest.EnderDest.Nro}}{{if .Dest.EnderDest.XCpl}} - {{.Dest.EnderDest.XCpl}}{{end}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">BAIRRO / DISTRITO</span>
+        <span class="field-value">{{.Dest.EnderDest.XBairro}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">CEP</span>
+        <span class="field-value">{{fmtCEP .Dest.EnderDest.CEP}}</span>
+      </div>
+      <div class="field-cell no-border-right" style="flex:1">
+        <span class="field-label">DATA SAÍDA/ENTRADA</span>
+        <span class="field-value">{{fmtDate .Ide.DhSaiEnt}}</span>
+      </div>
+    </div>
+    <div class="fields-row">
+      <div class="field-cell" style="flex:2">
+        <span class="field-label">MUNICÍPIO</span>
+        <span class="field-value">{{.Dest.EnderDest.XMun}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">FONE/FAX</span>
+        <span class="field-value">{{.Dest.EnderDest.Fone}}</span>
+      </div>
+      <div class="field-cell" style="flex:0.3">
+        <span class="field-label">UF</span>
+        <span class="field-value">{{.Dest.EnderDest.UF}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">INSCRIÇÃO ESTADUAL</span>
+        <span class="field-value">{{.Dest.IE}}</span>
+      </div>
+      <div class="field-cell no-border-right" style="flex:1">
+        <span class="field-label">HORA SAÍDA</span>
+        <span class="field-value">{{fmtHora .Ide.DhSaiEnt}}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       FATURA / DUPLICATAS
+  ══════════════════════════════════════════════════════ -->
+  {{if .Cobr.Dup}}
+  <div class="section">
+    <div class="section-title">FATURA</div>
+    <table class="dup-table">
+      <tr>
+        <th>Nº</th><th>VENCIMENTO</th><th>VALOR (R$)</th>
+        <th>Nº</th><th>VENCIMENTO</th><th>VALOR (R$)</th>
+        <th>Nº</th><th>VENCIMENTO</th><th>VALOR (R$)</th>
+        <th>Nº</th><th>VENCIMENTO</th><th>VALOR (R$)</th>
+      </tr>
+      {{range chunk .Cobr.Dup 4}}
+      <tr>
+        {{range .}}
+        <td>{{.NDup}}</td><td>{{fmtDate .DVenc}}</td><td>{{.VDup}}</td>
+        {{end}}
+        {{padDup . 4}}
+      </tr>
+      {{end}}
+    </table>
+  </div>
+  {{end}}
+
+  <!-- ══════════════════════════════════════════════════════
+       CÁLCULO DO IMPOSTO
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title">CÁLCULO DO IMPOSTO</div>
+    <div class="fields-row">
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">BASE DE CÁLCULO DO ICMS</span>
+        <span class="field-value">{{.Total.ICMSTot.VBC}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">VALOR DO ICMS</span>
+        <span class="field-value">{{.Total.ICMSTot.VICMS}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">BASE DE CÁLCULO ICMS ST</span>
+        <span class="field-value">{{.Total.ICMSTot.VBCST}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">VALOR DO ICMS ST</span>
+        <span class="field-value">{{.Total.ICMSTot.VST}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">VALOR APROX. TRIB. (Lei 12.741)</span>
+        <span class="field-value">{{.Total.ICMSTot.VTotTrib}}</span>
+      </div>
+      <div class="field-cell no-border-right" style="flex:1">
+        <span class="field-label">VALOR TOTAL DOS PRODUTOS</span>
+        <span class="field-value">{{.Total.ICMSTot.VProd}}</span>
+      </div>
+    </div>
+    <div class="fields-row">
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">VALOR DO FRETE</span>
+        <span class="field-value">{{.Total.ICMSTot.VFrete}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">VALOR DO SEGURO</span>
+        <span class="field-value">{{.Total.ICMSTot.VSeg}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">DESCONTO</span>
+        <span class="field-value">{{.Total.ICMSTot.VDesc}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">OUTRAS DESPESAS ACESSÓRIAS</span>
+        <span class="field-value">{{.Total.ICMSTot.VOutro}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">VALOR DO IPI</span>
+        <span class="field-value">{{.Total.ICMSTot.VIPI}}</span>
+      </div>
+      <div class="field-cell no-border-right" style="flex:1">
+        <span class="field-label">VALOR TOTAL DA NOTA</span>
+        <span class="field-value field-value-bold">{{.Total.ICMSTot.VNF}}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       TRANSPORTADOR
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title">TRANSPORTADOR / VOLUMES TRANSPORTADOS</div>
+    <div class="fields-row">
+      <div class="field-cell" style="flex:3">
+        <span class="field-label">RAZÃO SOCIAL</span>
+        <span class="field-value">{{.Transp.Transporta.XNome}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">FRETE POR CONTA</span>
+        <span class="field-value">{{fmtFrete .Transp.ModFrete}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">CÓDIGO ANTT</span>
+        <span class="field-value">{{.Transp.VeicTransp.RNTC}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">PLACA DO VEÍC.</span>
+        <span class="field-value">{{.Transp.VeicTransp.Placa}}</span>
+      </div>
+      <div class="field-cell" style="flex:0.3">
+        <span class="field-label">UF</span>
+        <span class="field-value">{{.Transp.VeicTransp.UF}}</span>
+      </div>
+      <div class="field-cell no-border-right" style="flex:1">
+        <span class="field-label">CNPJ / CPF</span>
+        <span class="field-value">{{fmtDoc .Transp.Transporta.CNPJ .Transp.Transporta.CPF}}</span>
+      </div>
+    </div>
+    <div class="fields-row">
+      <div class="field-cell" style="flex:3">
+        <span class="field-label">ENDEREÇO</span>
+        <span class="field-value">{{.Transp.Transporta.XEnder}}</span>
+      </div>
+      <div class="field-cell" style="flex:2">
+        <span class="field-label">MUNICÍPIO</span>
+        <span class="field-value">{{.Transp.Transporta.XMun}}</span>
+      </div>
+      <div class="field-cell" style="flex:0.3">
+        <span class="field-label">UF</span>
+        <span class="field-value">{{.Transp.Transporta.UF}}</span>
+      </div>
+      <div class="field-cell no-border-right" style="flex:1">
+        <span class="field-label">INSCRIÇÃO ESTADUAL</span>
+        <span class="field-value">{{.Transp.Transporta.IE}}</span>
+      </div>
+    </div>
+    <div class="fields-row">
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">QUANTIDADE</span>
+        <span class="field-value">{{.Transp.Vol.QVol}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">ESPÉCIE</span>
+        <span class="field-value">{{.Transp.Vol.Esp}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">MARCA</span>
+        <span class="field-value">{{.Transp.Vol.Marca}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">NUMERAÇÃO</span>
+        <span class="field-value">{{.Transp.Vol.NVol}}</span>
+      </div>
+      <div class="field-cell" style="flex:1">
+        <span class="field-label">PESO BRUTO</span>
+        <span class="field-value">{{.Transp.Vol.PesoB}}</span>
+      </div>
+      <div class="field-cell no-border-right" style="flex:1">
+        <span class="field-label">PESO LÍQUIDO</span>
+        <span class="field-value">{{.Transp.Vol.PesoL}}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       DADOS DO PRODUTO / SERVIÇO
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title">DADOS DO PRODUTO / SERVIÇO</div>
+    <table class="produtos-table">
+      <thead>
+        <tr>
+          <th style="width:14mm">CÓD.<br>PROD.</th>
+          <th>DESCRIÇÃO DO PRODUTO / SERVIÇO</th>
+          <th style="width:14mm">NCM/<br>SH</th>
+          <th style="width:8mm">CST</th>
+          <th style="width:10mm">CFOP</th>
+          <th style="width:9mm">UNID.</th>
+          <th style="width:14mm">QUANT.</th>
+          <th style="width:14mm">VALOR<br>UNITÁRIO</th>
+          <th style="width:14mm">VALOR<br>TOTAL</th>
+          <th style="width:12mm">BC<br>ICMS</th>
+          <th style="width:12mm">VALOR<br>ICMS</th>
+          <th style="width:12mm">VALOR<br>IPI</th>
+          <th style="width:9mm">ALÍQ.<br>ICMS</th>
+          <th style="width:9mm">ALÍQ.<br>IPI</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Det}}
+        <tr>
+          <td>{{.Prod.CProd}}</td>
+          <td class="left">{{.Prod.XProd}}</td>
+          <td>{{.Prod.NCM}}</td>
+          <td></td>
+          <td>{{.Prod.CFOP}}</td>
+          <td>{{.Prod.UCom}}</td>
+          <td>{{.Prod.QCom}}</td>
+          <td>{{.Prod.VUnCom}}</td>
+          <td>{{.Prod.VProd}}</td>
+          <td>{{vbc .}}</td>
+          <td>{{vicms .}}</td>
+          <td>{{vipi .}}</td>
+          <td>{{picms .}}</td>
+          <td>{{pipi .}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       DADOS ADICIONAIS
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title">DADOS ADICIONAIS</div>
+    <div class="adicionais">
+      <div class="adicionais-inf">
+        <span class="field-label">INFORMAÇÕES COMPLEMENTARES</span><br>
+        <span style="font-size:6.5pt">{{.InfAdic.InfCpl}}</span>
+      </div>
+      <div class="adicionais-fisco">
+        <span class="field-label">RESERVADO AO FISCO</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- .danfe -->
+</body>
+</html>

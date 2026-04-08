@@ -1,10 +1,10 @@
 package main
 
 import (
-	"encoding/json"
-	"encoding/xml"
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 )
 
 func main() {
@@ -15,32 +15,31 @@ func main() {
 
 	xmlPath := os.Args[1]
 
-	data, err := os.ReadFile(xmlPath)
+	base := strings.TrimSuffix(xmlPath, filepath.Ext(xmlPath))
+	htmlPath := base + ".html"
+
+	execDir, _ := filepath.Abs(filepath.Dir(os.Args[0]))
+	tmplPath := filepath.Join(execDir, "danfe.html.tmpl")
+	if _, err := os.Stat(tmplPath); err != nil {
+		tmplPath = filepath.Join(filepath.Dir(xmlPath), "danfe.html.tmpl")
+	}
+
+	raw, err := os.ReadFile(xmlPath)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Erro ao ler XML: %v\n", err)
+		fmt.Fprintf(os.Stderr, "erro ao ler o XML: %v \n", err)
+		os.Exit(1)
 	}
 
-	var infNFe *InfNFe
-	var proc NFeProc
-	if xml.Unmarshal(data, &proc) == nil && proc.NFe.InfNFe.Ide.NNF != "" {
-		infNFe = &proc.NFe.InfNFe
-	} else {
-		var nfe NFe
-		if err := xml.Unmarshal(data, &nfe); err != nil {
-			fmt.Fprintf(os.Stderr, "Erro ao parsear XML: %v\n", err)
-			os.Exit(1)
-		}
-		infNFe = &nfe.InfNFe
-	}
-	infNFe.Emit.CNPJ = fmtCNPJ(infNFe.Emit.CNPJ)
-	infNFe.Dest.CNPJ = fmtCNPJ(infNFe.Dest.CNPJ)
-	infNFe.Transp.ModFrete = fmtFrete(infNFe.Transp.ModFrete)
-	infNFe.Ide.DhEmi = fmtDate(infNFe.Ide.DhEmi)
-	for _, dup := range infNFe.Cobr.Dup {
-		dup.DVenc = fmtDate(dup.DVenc)
+	d, err := parseNFe(raw)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", err)
 	}
 
-	dataJSON, _ := json.MarshalIndent(infNFe, "", " ")
+	if err := renderHTML(d, tmplPath, htmlPath); err != nil {
+		fmt.Fprintf(os.Stderr, "Erro ao gerar o HTML: %v\n", err)
+		os.Exit(1)
+	}
 
-	fmt.Println(string(dataJSON))
+	fmt.Printf("✅ PDF gerado:  %s\n", htmlPath)
+	fmt.Println("💡 Abra o arquivo no navegador e use Ctrl+P → Salvar como PDF.")
 }
