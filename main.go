@@ -7,21 +7,14 @@ import (
 )
 
 func main() {
-	const fontRegular = "MesloLGLNerdFont-Regular"
-	const fontBold = "MesloLGLNerdFont-Bold"
-
 	if len(os.Args) < 2 {
-		fmt.Println("Uso: nfe_converter <arquivo.xml> [saida.pdf]")
+		fmt.Println("Uso: nfe_converter <arquivo.xml>")
 		os.Exit(1)
 	}
 
-	// xmlPath := os.Args[1]
-	// pdfPath := strings.TrimSuffix(xmlPath, filepath.Ext(xmlPath)) + ".pdf"
-	// if len(os.Args) >= 3 {
-	// 	pdfPath = os.Args[2]
-	// }
+	xmlPath := os.Args[1]
 
-	data, err := os.ReadFile("./test.xml")
+	data, err := os.ReadFile(xmlPath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Erro ao ler XML: %v\n", err)
 	}
@@ -38,6 +31,9 @@ func main() {
 		}
 		infNFe = &nfe.InfNFe
 	}
+	infNFe.Emit.CNPJ = fmtCNPJ(infNFe.Emit.CNPJ)
+	infNFe.Dest.CNPJ = fmtCNPJ(infNFe.Dest.CNPJ)
+	infNFe.Transp.ModFrete = fmtFrete(infNFe.Transp.ModFrete)
 
 	fmt.Println(infNFe)
 }
